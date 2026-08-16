@@ -44,6 +44,9 @@
 #include "slotshandler.h"
 #include "fileutils.h"
 #include "net4cpc.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 #include <errno.h>
 #include <cstring>
@@ -2814,6 +2817,12 @@ int cap32_main (int argc, char **argv)
    dword nextMouseReset = 0;
    // Whether this loop of emulation should release the joystick axis for mouse emulation.
    while (true) {
+#ifdef __EMSCRIPTEN__
+      // Yield to the browser once per emulator iteration. Asyncify resumes the
+      // C++ stack on the next animation frame, keeping input, audio and painting
+      // responsive without changing Caprice32's timing model.
+      emscripten_sleep(0);
+#endif
       // We can only load bin files after the CPC finished the init
       if (!bin_loaded &&
           dwFrameCountOverall > CPC.boot_time) {
