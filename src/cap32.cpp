@@ -3269,6 +3269,13 @@ int cap32_main (int argc, char **argv)
             }
             asic_draw_sprites();
             video_display(); // update PC display
+#ifdef __EMSCRIPTEN__
+            // Expose a monotonic frame counter for browser health checks and
+            // end-to-end tests. This does not alter emulator state or timing.
+            EM_ASM({
+               Module.cpcFrameCount = (Module.cpcFrameCount || 0) + 1;
+            });
+#endif
             if (take_screenshot) {
               dumpScreen();
               take_screenshot = false;
